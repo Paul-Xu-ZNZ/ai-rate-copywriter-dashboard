@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1400">
+<title>文案个人维度对比看板（5.18-5.24）</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif; background:#f0f2f5; color:#1a1a2e; min-width:1400px; }
+.header { background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460); color:#fff; padding:28px 40px 24px; }
+.header h1 { font-size:26px; font-weight:700; margin-bottom:4px; }
+.header .sub { font-size:13px; opacity:0.7; }
+.kpi-row { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; padding:20px 40px; }
+.kpi-card { background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 2px 8px rgba(0,0,0,.05); text-align:center; border-top:3px solid transparent; }
+.kpi-card .label { font-size:12px; color:#8e8e9a; margin-bottom:5px; }
+.kpi-card .value { font-size:28px; font-weight:800; }
+.kpi-card .sub { font-size:11px; color:#888; }
+.content { padding:0 40px 30px; }
+.charts-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+.chart-panel { background:#fff; border-radius:10px; padding:22px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+.chart-panel.full { grid-column:1/-1; }
+.chart-panel h3 { font-size:15px; font-weight:700; margin-bottom:14px; color:#1a1a2e; }
+.chart-wrap { position:relative; height:420px; }
+.chart-wrap.tall { height:600px; }
+.tabs-row { display:flex; gap:6px; margin-bottom:18px; }
+.tab-btn { padding:8px 18px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:13px; cursor:pointer; white-space:nowrap; transition:all .2s; }
+.tab-btn:hover { border-color:#667eea; color:#667eea; }
+.tab-btn.active { background:#667eea; color:#fff; border-color:#667eea; }
+.filter-row { display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+.filter-row label { font-size:13px; font-weight:600; color:#555; }
+.filter-row select, .filter-row input { padding:6px 12px; border:1px solid #ddd; border-radius:6px; font-size:13px; }
+.filter-row input { width:200px; }
+.data-table { width:100%; border-collapse:collapse; font-size:13px; }
+.data-table th { background:#1a1a2e; color:#fff; padding:8px 10px; text-align:left; font-weight:600; font-size:12px; position:sticky; top:0; z-index:2; cursor:pointer; white-space:nowrap; }
+.data-table th:hover { background:#2d2d44; }
+.data-table td { padding:7px 10px; border-bottom:1px solid #e8e8ee; font-size:13px; }
+.data-table tr:hover td { background:#f5f6ff; }
+.data-table .name-col { font-weight:600; }
+.bar-cell { display:flex; align-items:center; gap:6px; }
+.bar-track { flex:1; height:6px; background:#eee; border-radius:3px; overflow:hidden; display:flex; min-width:60px; }
+.bar-seg-low { background:#27ae60; }
+.bar-seg-mid { background:#f39c12; }
+.bar-seg-high { background:#e74c3c; }
+.bar-val { font-size:11px; color:#666; min-width:36px; text-align:right; }
+.dept-tag { display:inline-block; padding:1px 8px; border-radius:8px; font-size:11px; font-weight:600; color:#fff; }
+.tag-交付一部 { background:#667eea; }
+.tag-交付二部 { background:#764ba2; }
+.tag-交付三部 { background:#00b894; }
+.tag-交付六部 { background:#e17055; }
+.tag-交付七部 { background:#f39c12; }
+.scroll-table { max-height:600px; overflow-y:auto; border:1px solid #e0e0e0; border-radius:0 0 8px 8px; }
+.highlight-row { background:#fff3cd !important; }
+.highlight-row td { font-weight:600; }
+.dept-section { margin:12px 0; }
+.dept-header { padding:10px 14px; border-radius:8px 8px 0 0; color:#fff; font-weight:700; font-size:14px; }
+.dh-交付一部 { background:#667eea; }
+.dh-交付二部 { background:#764ba2; }
+.dh-交付三部 { background:#00b894; }
+.dh-交付六部 { background:#e17055; }
+.dh-交付七部 { background:#f39c12; }
+.sort-arrow { font-size:10px; margin-left:2px; opacity:0.5; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>文案个人维度对比看板</h1>
+  <p class="sub">5.18 — 5.24 · 48位文案 · 1812篇提交 · AI率均值 19.1%</p>
+</div>
+<div class="kpi-row">
+  <div class="kpi-card" style="border-top-color:#667eea"><div class="label">文案人数</div><div class="value" style="color:#667eea">48</div></div>
+  <div class="kpi-card" style="border-top-color:#764ba2"><div class="label">提交总篇</div><div class="value" style="color:#764ba2">1812</div></div>
+  <div class="kpi-card" style="border-top-color:#27ae60"><div class="label">AI率均值</div><div class="value" style="color:#27ae60">19.1%</div></div>
+  <div class="kpi-card" style="border-top-color:#27ae60"><div class="label">低AI（0-20%）</div><div class="value" style="color:#27ae60">1401</div><div class="sub">占 77.3%</div></div>
+  <div class="kpi-card" style="border-top-color:#f39c12"><div class="label">中AI（20-50%）</div><div class="value" style="color:#f39c12">216</div><div class="sub">占 11.9%</div></div>
+  <div class="kpi-card" style="border-top-color:#e74c3c"><div class="label">高AI（>50%）</div><div class="value" style="color:#e74c3c">195篇</div><div class="sub">涉及 25人 · 占 10.8%</div></div>
+</div>
+<div class="content">
+  <div class="tabs-row">
+    <button class="tab-btn active" onclick="switchTab('charts')">图表对比</button>
+    <button class="tab-btn" onclick="switchTab('table')">完整明细表</button>
+    <button class="tab-btn" onclick="switchTab('by-dept')">按部门分组</button>
+    <button class="tab-btn" onclick="switchTab('focus')">重点关注</button>
+  </div>
+  <div id="view-content"></div>
+</div>
+
+<script>
+var DATA = [{"name": "陈菲菲", "total": 128, "avg": 27.0, "low": 80, "mid": 22, "high": 26, "low_pct": 62.5, "mid_pct": 17.2, "high_pct": 20.3, "supervisor": "李倩倩", "dept": "交付一部"}, {"name": "王昕", "total": 110, "avg": 20.0, "low": 84, "mid": 14, "high": 12, "low_pct": 76.4, "mid_pct": 12.7, "high_pct": 10.9, "supervisor": "徐萍", "dept": "交付三部"}, {"name": "张秋华", "total": 101, "avg": 16.0, "low": 82, "mid": 15, "high": 4, "low_pct": 81.2, "mid_pct": 14.9, "high_pct": 4.0, "supervisor": "蒯冰洁", "dept": "交付七部"}, {"name": "杨思畅", "total": 92, "avg": 49.7, "low": 40, "mid": 7, "high": 45, "low_pct": 43.5, "mid_pct": 7.6, "high_pct": 48.9, "supervisor": "李倩倩", "dept": "交付一部"}, {"name": "金星", "total": 74, "avg": 6.6, "low": 69, "mid": 5, "high": 0, "low_pct": 93.2, "mid_pct": 6.8, "high_pct": 0.0, "supervisor": "赵倩倩", "dept": "交付二部"}, {"name": "黄微", "total": 72, "avg": 43.2, "low": 36, "mid": 4, "high": 32, "low_pct": 50.0, "mid_pct": 5.6, "high_pct": 44.4, "supervisor": "孙美冬", "dept": "交付一部"}, {"name": "孙美冬", "total": 65, "avg": 13.1, "low": 58, "mid": 4, "high": 3, "low_pct": 89.2, "mid_pct": 6.2, "high_pct": 4.6, "supervisor": "李倩倩", "dept": "交付一部"}, {"name": "郭悦", "total": 58, "avg": 14.3, "low": 51, "mid": 6, "high": 1, "low_pct": 87.9, "mid_pct": 10.3, "high_pct": 1.7, "supervisor": "徐萍", "dept": "交付三部"}, {"name": "钱晨", "total": 57, "avg": 33.4, "low": 41, "mid": 1, "high": 15, "low_pct": 71.9, "mid_pct": 1.8, "high_pct": 26.3, "supervisor": "蒯冰洁", "dept": "交付七部"}, {"name": "李思冉", "total": 57, "avg": 7.5, "low": 57, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "蒯冰洁", "dept": "交付七部"}, {"name": "章辰洁", "total": 53, "avg": 6.3, "low": 53, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "彭明珠", "dept": "交付六部"}, {"name": "张路瑶", "total": 48, "avg": 37.9, "low": 8, "mid": 36, "high": 4, "low_pct": 16.7, "mid_pct": 75.0, "high_pct": 8.3, "supervisor": "蒯冰洁", "dept": "交付七部"}, {"name": "吴婷", "total": 46, "avg": 16.7, "low": 34, "mid": 10, "high": 2, "low_pct": 73.9, "mid_pct": 21.7, "high_pct": 4.3, "supervisor": "蒯冰洁", "dept": "交付七部"}, {"name": "衡一凡", "total": 44, "avg": 14.8, "low": 35, "mid": 7, "high": 2, "low_pct": 79.5, "mid_pct": 15.9, "high_pct": 4.5, "supervisor": "李倩倩", "dept": "交付一部"}, {"name": "黄静", "total": 43, "avg": 28.9, "low": 21, "mid": 16, "high": 6, "low_pct": 48.8, "mid_pct": 37.2, "high_pct": 14.0, "supervisor": "彭明珠", "dept": "交付六部"}, {"name": "王慧琳", "total": 41, "avg": 7.2, "low": 40, "mid": 1, "high": 0, "low_pct": 97.6, "mid_pct": 2.4, "high_pct": 0.0, "supervisor": "彭明珠", "dept": "交付六部"}, {"name": "陆羚钰", "total": 41, "avg": 31.6, "low": 24, "mid": 7, "high": 10, "low_pct": 58.5, "mid_pct": 17.1, "high_pct": 24.4, "supervisor": "李倩倩", "dept": "交付一部"}, {"name": "李心怡", "total": 40, "avg": 8.7, "low": 39, "mid": 1, "high": 0, "low_pct": 97.5, "mid_pct": 2.5, "high_pct": 0.0, "supervisor": "袁嘉艺", "dept": "交付二部"}, {"name": "耿敏", "total": 37, "avg": 14.3, "low": 33, "mid": 3, "high": 1, "low_pct": 89.2, "mid_pct": 8.1, "high_pct": 2.7, "supervisor": "蒯冰洁", "dept": "交付七部"}, {"name": "张敬于", "total": 33, "avg": 2.8, "low": 33, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "彭明珠", "dept": "交付六部"}, {"name": "史义梅", "total": 33, "avg": 22.5, "low": 22, "mid": 6, "high": 5, "low_pct": 66.7, "mid_pct": 18.2, "high_pct": 15.2, "supervisor": "陈娜", "dept": "交付一部"}, {"name": "李倩倩", "total": 33, "avg": 10.5, "low": 30, "mid": 3, "high": 0, "low_pct": 90.9, "mid_pct": 9.1, "high_pct": 0.0, "supervisor": "蔡丽佳", "dept": "交付一部"}, {"name": "林弋莘", "total": 33, "avg": 6.2, "low": 31, "mid": 2, "high": 0, "low_pct": 93.9, "mid_pct": 6.1, "high_pct": 0.0, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "张朵熠", "total": 31, "avg": 5.8, "low": 29, "mid": 2, "high": 0, "low_pct": 93.5, "mid_pct": 6.5, "high_pct": 0.0, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "张欣悦", "total": 31, "avg": 11.6, "low": 28, "mid": 3, "high": 0, "low_pct": 90.3, "mid_pct": 9.7, "high_pct": 0.0, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "顾颖", "total": 30, "avg": 22.2, "low": 21, "mid": 5, "high": 4, "low_pct": 70.0, "mid_pct": 16.7, "high_pct": 13.3, "supervisor": "徐萍", "dept": "交付三部"}, {"name": "宗陈岑", "total": 30, "avg": 7.8, "low": 29, "mid": 0, "high": 1, "low_pct": 96.7, "mid_pct": 0.0, "high_pct": 3.3, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "孙一荆", "total": 29, "avg": 10.9, "low": 29, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "彭明珠", "dept": "交付六部"}, {"name": "周子诺", "total": 27, "avg": 31.7, "low": 15, "mid": 6, "high": 6, "low_pct": 55.6, "mid_pct": 22.2, "high_pct": 22.2, "supervisor": "徐萍", "dept": "交付三部"}, {"name": "胡灿", "total": 26, "avg": 8.5, "low": 23, "mid": 3, "high": 0, "low_pct": 88.5, "mid_pct": 11.5, "high_pct": 0.0, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "付佳丽", "total": 25, "avg": 5.8, "low": 25, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "徐萍", "dept": "交付三部"}, {"name": "王梅", "total": 24, "avg": 19.0, "low": 15, "mid": 7, "high": 2, "low_pct": 62.5, "mid_pct": 29.2, "high_pct": 8.3, "supervisor": "徐萍", "dept": "交付三部"}, {"name": "刘惠霖", "total": 23, "avg": 9.8, "low": 19, "mid": 4, "high": 0, "low_pct": 82.6, "mid_pct": 17.4, "high_pct": 0.0, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "徐敏", "total": 23, "avg": 8.2, "low": 22, "mid": 0, "high": 1, "low_pct": 95.7, "mid_pct": 0.0, "high_pct": 4.3, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "马若楠", "total": 21, "avg": 14.3, "low": 17, "mid": 2, "high": 2, "low_pct": 81.0, "mid_pct": 9.5, "high_pct": 9.5, "supervisor": "徐萍", "dept": "交付三部"}, {"name": "张梦蝶", "total": 21, "avg": 5.3, "low": 21, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "袁嘉艺", "dept": "交付二部"}, {"name": "徐瑄", "total": 18, "avg": 11.6, "low": 16, "mid": 2, "high": 0, "low_pct": 88.9, "mid_pct": 11.1, "high_pct": 0.0, "supervisor": "彭明珠", "dept": "交付六部"}, {"name": "孙仲杰", "total": 17, "avg": 26.0, "low": 13, "mid": 0, "high": 4, "low_pct": 76.5, "mid_pct": 0.0, "high_pct": 23.5, "supervisor": "彭明珠", "dept": "交付六部"}, {"name": "张静雯", "total": 16, "avg": 27.2, "low": 10, "mid": 3, "high": 3, "low_pct": 62.5, "mid_pct": 18.8, "high_pct": 18.8, "supervisor": "陈娜", "dept": "交付一部"}, {"name": "郭琳萱", "total": 15, "avg": 12.9, "low": 12, "mid": 3, "high": 0, "low_pct": 80.0, "mid_pct": 20.0, "high_pct": 0.0, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "鲍孟昀", "total": 15, "avg": 20.9, "low": 13, "mid": 0, "high": 2, "low_pct": 86.7, "mid_pct": 0.0, "high_pct": 13.3, "supervisor": "徐萍", "dept": "交付三部"}, {"name": "张佳丽", "total": 14, "avg": 26.1, "low": 9, "mid": 3, "high": 2, "low_pct": 64.3, "mid_pct": 21.4, "high_pct": 14.3, "supervisor": "李倩倩", "dept": "交付一部"}, {"name": "赵颖", "total": 13, "avg": 7.7, "low": 12, "mid": 1, "high": 0, "low_pct": 92.3, "mid_pct": 7.7, "high_pct": 0.0, "supervisor": "蒯冰洁", "dept": "交付七部"}, {"name": "宿雨婷", "total": 12, "avg": 6.2, "low": 12, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "郭佳佳", "dept": "交付二部"}, {"name": "戴秀敏", "total": 4, "avg": 19.0, "low": 2, "mid": 2, "high": 0, "low_pct": 50.0, "mid_pct": 50.0, "high_pct": 0.0, "supervisor": "孙美冬", "dept": "交付一部"}, {"name": "徐萍", "total": 4, "avg": 7.8, "low": 4, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "葛丹丹", "dept": "交付三部"}, {"name": "蒯冰洁", "total": 3, "avg": 10.7, "low": 3, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "高伟杰", "dept": "交付七部"}, {"name": "韩子轶", "total": 1, "avg": 2.0, "low": 1, "mid": 0, "high": 0, "low_pct": 100.0, "mid_pct": 0.0, "high_pct": 0.0, "supervisor": "郭佳佳", "dept": "交付二部"}];
+var DEPTS = [...new Set(DATA.map(function(d){return d.dept;}))].sort();
+var DEPT_COLORS = {'交付一部':'#667eea','交付二部':'#764ba2','交付三部':'#00b894','交付六部':'#e17055','交付七部':'#f39c12'};
+var sortKey = 'total', sortDir = -1;
+
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  event.target.classList.add('active');
+  if(tab==='charts') renderCharts();
+  else if(tab==='table') renderTable();
+  else if(tab==='by-dept') renderByDept();
+  else if(tab==='focus') renderFocus();
+}
+
+function renderCharts(){
+  var top20 = DATA.slice(0,20);
+  var html = '<div class="charts-row">'+
+    '<div class="chart-panel"><h3>Top 20 AI率均值排名</h3><div class="chart-wrap tall"><canvas id="c-avg-rank"></canvas></div></div>'+
+    '<div class="chart-panel"><h3>Top 20 三档分布（堆叠）</h3><div class="chart-wrap tall"><canvas id="c-stack"></canvas></div></div>'+
+    '</div>'+
+    '<div class="chart-panel full" style="margin-bottom:18px"><h3>全部48人气泡图（篇数 x AI率均值，按部门着色）</h3><div class="chart-wrap" style="height:450px"><canvas id="c-bubble"></canvas></div></div>';
+  document.getElementById('view-content').innerHTML = html;
+
+  new Chart(document.getElementById('c-avg-rank'), {
+    type:'bar', data:{
+      labels: top20.map(function(d){return d.name;}),
+      datasets:[{
+        data: top20.map(function(d){return d.avg;}),
+        backgroundColor: top20.map(function(d){return d.avg>30?'#e74c3c':(d.avg>15?'#f39c12':'#27ae60');}),
+        borderRadius:4
+      }]
+    }, options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(ctx){return ctx.raw+'% AI率';}}}},
+      scales:{x:{title:{display:true,text:'AI率均值 %'}, beginAtZero:true, max:60}, y:{ticks:{font:{size:12}}}}
+    }
+  });
+
+  new Chart(document.getElementById('c-stack'), {
+    type:'bar', data:{
+      labels: top20.map(function(d){return d.name;}),
+      datasets:[
+        {label:'低AI 0-20%', data:top20.map(function(d){return d.low;}), backgroundColor:'#27ae60'},
+        {label:'中AI 20-50%', data:top20.map(function(d){return d.mid;}), backgroundColor:'#f39c12'},
+        {label:'高AI >50%', data:top20.map(function(d){return d.high;}), backgroundColor:'#e74c3c'}
+      ]
+    }, options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom', labels:{usePointStyle:true,padding:20}}},
+      scales:{x:{stacked:true, ticks:{font:{size:11}}}, y:{stacked:true, title:{display:true,text:'篇数'}, beginAtZero:true}}
+    }
+  });
+
+  var bubbleColors = ['#667eea','#764ba2','#00b894','#e17055','#f39c12'];
+  new Chart(document.getElementById('c-bubble'), {
+    type:'bubble', data:{
+      datasets: DEPTS.map(function(dept,i){
+        return {
+          label: dept,
+          data: DATA.filter(function(d){return d.dept===dept;}).map(function(d){return {x:d.total, y:d.avg, name:d.name};}),
+          backgroundColor: bubbleColors[i]+'99', borderColor: bubbleColors[i], borderWidth:1
+        };
+      })
+    }, options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom', labels:{usePointStyle:true,padding:20}},
+        tooltip:{callbacks:{label:function(ctx){return ctx.raw.name+': '+ctx.raw.x+'篇, AI率'+ctx.raw.y+'%';}}}
+      },
+      scales:{x:{title:{display:true,text:'提交篇数'}}, y:{title:{display:true,text:'AI率均值 %'}, beginAtZero:true}}
+    }
+  });
+}
+
+function renderTable(){
+  document.getElementById('view-content').innerHTML =
+    '<div class="chart-panel full"><h3>全部48位文案明细（可排序/搜索）</h3>'+
+    '<div class="filter-row"><label>部门：</label><select id="f-dept" onchange="updateTable()"><option value="">全部</option>'+
+    DEPTS.map(function(d){return '<option value="'+d+'">'+d+'</option>';}).join('')+
+    '</select><label>搜索：</label><input type="text" id="f-name" placeholder="文案姓名..." oninput="updateTable()"></div>'+
+    '<div class="scroll-table"><table class="data-table"><thead><tr>'+
+    '<th onclick="sortTable(\'name\')">姓名</th><th onclick="sortTable(\'dept\')">部门</th><th onclick="sortTable(\'supervisor\')">主管</th>'+
+    '<th onclick="sortTable(\'total\')">篇数</th><th onclick="sortTable(\'avg\')">AI率均值</th>'+
+    '<th style="width:160px">分布</th><th onclick="sortTable(\'low\')">低AI</th><th onclick="sortTable(\'mid\')">中AI</th><th onclick="sortTable(\'high\')">高AI</th>'+
+    '</tr></thead><tbody id="table-body"></tbody></table></div></div>';
+  updateTable();
+}
+
+function updateTable(){
+  var filtered = DATA.slice();
+  var df = (document.getElementById('f-dept')||{}).value||'';
+  var nf = (document.getElementById('f-name')||{}).value||'';
+  if(df) filtered = filtered.filter(function(d){return d.dept===df;});
+  if(nf) filtered = filtered.filter(function(d){return d.name.indexOf(nf)>=0;});
+  filtered.sort(function(a,b){return a[sortKey]>b[sortKey]?sortDir:-sortDir;});
+
+  document.getElementById('table-body').innerHTML = filtered.map(function(d){
+    var rowClass = d.avg>30?' class="highlight-row"':'';
+    var aiColor = d.avg>30?'#e74c3c':(d.avg>15?'#f39c12':'#27ae60');
+    var hiColor = d.high>0?'#e74c3c':'#999';
+    return '<tr'+rowClass+'>'+
+      '<td class="name-col">'+d.name+'</td>'+
+      '<td><span class="dept-tag tag-'+d.dept+'">'+d.dept+'</span></td>'+
+      '<td>'+d.supervisor+'</td>'+
+      '<td><b>'+d.total+'</b></td>'+
+      '<td style="color:'+aiColor+';font-weight:700">'+d.avg+'%</td>'+
+      '<td><div class="bar-cell"><div class="bar-track"><div class="bar-seg-low" style="width:'+d.low_pct+'%"></div><div class="bar-seg-mid" style="width:'+d.mid_pct+'%"></div><div class="bar-seg-high" style="width:'+d.high_pct+'%"></div></div><span class="bar-val">'+d.low+'/'+d.mid+'/'+d.high+'</span></div></td>'+
+      '<td>'+d.low+' ('+d.low_pct+'%)</td>'+
+      '<td>'+d.mid+' ('+d.mid_pct+'%)</td>'+
+      '<td style="color:'+hiColor+'">'+d.high+' ('+d.high_pct+'%)</td>'+
+      '</tr>';
+  }).join('');
+}
+
+function sortTable(key){
+  if(sortKey===key) sortDir*=-1; else {sortKey=key; sortDir=-1;}
+  updateTable();
+}
+
+function renderByDept(){
+  var html = '<div class="charts-row"><div class="chart-panel full"><h3>按部门 · AI率分布对比</h3><div class="chart-wrap"><canvas id="c-dept"></canvas></div></div></div>';
+  DEPTS.forEach(function(dept){
+    var members = DATA.filter(function(d){return d.dept===dept;}).sort(function(a,b){return b.total-a.total;});
+    var t = members.reduce(function(s,d){return s+d.total;},0);
+    var a = members.length>0 ? (members.reduce(function(s,d){return s+d.avg*d.total;},0)/t).toFixed(1) : 0;
+    html += '<div class="dept-section"><div class="dept-header dh-'+dept+'">'+dept+' · '+members.length+'人 · '+t+'篇 · AI率均值 '+a+'%</div>'+
+      '<div class="scroll-table"><table class="data-table"><thead><tr>'+
+      '<th>姓名</th><th>主管</th><th>篇数</th><th>AI率</th><th style="width:150px">分布</th><th>低AI</th><th>中AI</th><th>高AI</th>'+
+      '</tr></thead><tbody>'+
+      members.map(function(d){
+        var rowClass = d.avg>30?' class="highlight-row"':'';
+        var aiColor = d.avg>30?'#e74c3c':(d.avg>15?'#f39c12':'#27ae60');
+        var hiColor = d.high>0?'#e74c3c':'#999';
+        return '<tr'+rowClass+'>'+
+          '<td class="name-col">'+d.name+'</td><td>'+d.supervisor+'</td><td><b>'+d.total+'</b></td>'+
+          '<td style="color:'+aiColor+';font-weight:700">'+d.avg+'%</td>'+
+          '<td><div class="bar-cell"><div class="bar-track"><div class="bar-seg-low" style="width:'+d.low_pct+'%"></div><div class="bar-seg-mid" style="width:'+d.mid_pct+'%"></div><div class="bar-seg-high" style="width:'+d.high_pct+'%"></div></div><span class="bar-val">'+d.low+'/'+d.mid+'/'+d.high+'</span></div></td>'+
+          '<td>'+d.low+'</td><td>'+d.mid+'</td><td style="color:'+hiColor+'">'+d.high+'</td></tr>';
+      }).join('')+
+      '</tbody></table></div></div>';
+  });
+  document.getElementById('view-content').innerHTML = html;
+
+  new Chart(document.getElementById('c-dept'), {
+    type:'bar', data:{
+      labels: DEPTS,
+      datasets:[
+        {label:'低AI 0-20%', data:DEPTS.map(function(dept){return DATA.filter(function(d){return d.dept===dept;}).reduce(function(s,d){return s+d.low;},0);}), backgroundColor:'#27ae60'},
+        {label:'中AI 20-50%', data:DEPTS.map(function(dept){return DATA.filter(function(d){return d.dept===dept;}).reduce(function(s,d){return s+d.mid;},0);}), backgroundColor:'#f39c12'},
+        {label:'高AI >50%', data:DEPTS.map(function(dept){return DATA.filter(function(d){return d.dept===dept;}).reduce(function(s,d){return s+d.high;},0);}), backgroundColor:'#e74c3c'}
+      ]
+    }, options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom', labels:{usePointStyle:true,padding:20}}},
+      scales:{x:{stacked:true}, y:{stacked:true, title:{display:true,text:'篇数'}, beginAtZero:true}}
+    }
+  });
+}
+
+function renderFocus(){
+  var focusList = DATA.filter(function(d){return d.avg>30 || d.high>=3;}).sort(function(a,b){return b.avg-a.avg;});
+  var html = '<div class="charts-row">'+
+    '<div class="chart-panel"><h3>重点关注：AI率 >30%（'+focusList.length+'人）</h3><div class="chart-wrap tall"><canvas id="c-focus-avg"></canvas></div></div>'+
+    '<div class="chart-panel"><h3>重点关注：三档分布</h3><div class="chart-wrap tall"><canvas id="c-focus-stack"></canvas></div></div>'+
+    '</div>'+
+    '<div class="chart-panel full"><h3>重点关注列表</h3>'+
+    '<table class="data-table"><thead><tr>'+
+    '<th>姓名</th><th>部门</th><th>主管</th><th>篇数</th><th>AI率</th><th style="width:150px">分布</th><th>低AI</th><th>中AI</th><th>高AI</th>'+
+    '</tr></thead><tbody>'+
+    focusList.map(function(d){
+      var bg = d.avg>40?'#ffe0e0':(d.avg>30?'#fff3cd':'#fff');
+      return '<tr style="background:'+bg+'"><td class="name-col">'+d.name+'</td>'+
+        '<td><span class="dept-tag tag-'+d.dept+'">'+d.dept+'</span></td><td>'+d.supervisor+'</td>'+
+        '<td><b>'+d.total+'</b></td><td style="color:#e74c3c;font-weight:700">'+d.avg+'%</td>'+
+        '<td><div class="bar-cell"><div class="bar-track"><div class="bar-seg-low" style="width:'+d.low_pct+'%"></div><div class="bar-seg-mid" style="width:'+d.mid_pct+'%"></div><div class="bar-seg-high" style="width:'+d.high_pct+'%"></div></div></div></td>'+
+        '<td>'+d.low+'</td><td>'+d.mid+'</td><td style="color:#e74c3c;font-weight:600">'+d.high+'</td></tr>';
+    }).join('')+
+    '</tbody></table></div>';
+  document.getElementById('view-content').innerHTML = html;
+
+  if(focusList.length>0){
+    new Chart(document.getElementById('c-focus-avg'), {
+      type:'bar', data:{
+        labels: focusList.map(function(d){return d.name;}),
+        datasets:[{data:focusList.map(function(d){return d.avg;}), backgroundColor:focusList.map(function(d){return d.avg>40?'#e74c3c':'#f39c12';}), borderRadius:4}]
+      }, options:{
+        indexAxis:'y', responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(ctx){return ctx.raw+'% AI率';}}}},
+        scales:{x:{title:{display:true,text:'AI率均值 %'}, beginAtZero:true, max:60}}
+      }
+    });
+    new Chart(document.getElementById('c-focus-stack'), {
+      type:'bar', data:{
+        labels: focusList.map(function(d){return d.name;}),
+        datasets:[
+          {label:'低AI 0-20%', data:focusList.map(function(d){return d.low;}), backgroundColor:'#27ae60'},
+          {label:'中AI 20-50%', data:focusList.map(function(d){return d.mid;}), backgroundColor:'#f39c12'},
+          {label:'高AI >50%', data:focusList.map(function(d){return d.high;}), backgroundColor:'#e74c3c'}
+        ]
+      }, options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom', labels:{usePointStyle:true,padding:20}}},
+        scales:{x:{stacked:true, ticks:{font:{size:11}}}, y:{stacked:true, title:{display:true,text:'篇数'}, beginAtZero:true}}
+      }
+    });
+  }
+}
+
+renderCharts();
+</script>
+</body>
+</html>
